@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Silent Speech — see a muscle signal turn into speech (simulation)</title>
+<meta name="description" content="See how a simulated muscle signal turns into a spoken sentence on your computer. Measure when it fails. This free educational kit needs no sensor.">
+<meta property="og:title" content="Silent Speech: from muscle signal to speech">
+<meta property="og:description" content="An educational simulation of silent speech you can run on your computer. Free at inema.club.">
+<meta property="og:image" content="https://inematds.github.io/voz-silenciosa/guia/assets/banner-en.jpg">
+<link rel="alternate" hreflang="pt-BR" href="https://inematds.github.io/voz-silenciosa/guia/">
+<link rel="alternate" hreflang="en" href="https://inematds.github.io/voz-silenciosa/guia/en/">
+<link rel="alternate" hreflang="es" href="https://inematds.github.io/voz-silenciosa/guia/es/">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0c0c10; --bg2:#14141b; --card:#16161e; --line:#272730; --dash:#4b4b5a;
+    --txt:#e9e9ee; --mut:#9a9aa6;
+    --fill:#FACC15; --tinta:#1a1206; --amb-t:#FACC15; --amb:#FACC15;
+    --link:#FACC15; --foco:#FACC15; --dica:#16161e; --dica-b:#FACC15;
+    --sky:#38bdf8; --pro:#cbd5e1; --azul:#3B9EFF;
+    --bad:#F0918A; --badbg:#2a1214; --ok:#7CE0C6;
+    color-scheme:dark;
+  }
+  body.light{
+    --bg:#f6f7f9; --bg2:#eceef2; --card:#ffffff; --line:#e1e3ea; --dash:#b4b7c4;
+    --txt:#1a1a22; --mut:#5b5b68;
+    --amb-t:#1a1a22; --amb:#a16207; --link:#854d0e; --foco:#1a1a22;
+    --dica:#FEF9C3; --dica-b:#EAB308;
+    --sky:#0369a1; --pro:#b45309; --azul:#0b63c4;
+    --bad:#A83426; --badbg:#fdecea; --ok:#0E6B55;
+    color-scheme:light;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  @media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+  body{margin:0;background:var(--bg);color:var(--txt);font:400 17px/1.6 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+  h1,h2,h3{font-family:Sora,system-ui,sans-serif;margin:0;line-height:1.12;letter-spacing:-.02em}
+  p{margin:0}
+  a{color:var(--link);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
+  body.light a{text-decoration-color:#FACC15;text-decoration-thickness:3px}
+  :focus-visible{outline:2px solid var(--foco);outline-offset:3px;border-radius:4px}
+  svg{flex:none}
+  code,.mono{font-family:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+  .col{max-width:760px}
+  .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+  /* barra do topo */
+  .topo{border-bottom:1px solid var(--line)}
+  .topo .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;min-height:48px}
+  .topo a{text-decoration:none;font:600 .875rem Sora,sans-serif}
+  .marca{display:inline-flex;align-items:center;gap:7px}
+  .marca .logo{color:var(--amb-t)}
+  .marca .inema{color:var(--sky)} .marca .pro{color:var(--pro)} .marca .sep{color:var(--mut);opacity:.6}
+  .menu{display:flex;gap:4px 18px;flex-wrap:wrap}
+  .menu a{color:var(--mut)} .menu a:hover{color:var(--txt)}
+  .lang{display:inline-flex;gap:2px}
+  .lang a{color:var(--mut);padding:.35em .55em;border-radius:6px}
+  .lang a.on{color:var(--txt);background:var(--bg2)}
+
+  /* TOPO */
+  .hero .wrap{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);grid-template-areas:"top f2" "bot f1";column-gap:44px;row-gap:26px;align-items:start;padding-top:40px;padding-bottom:56px}
+  .h-top{grid-area:top}.h-bot{grid-area:bot;align-self:start}
+  .marcao{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 14px;margin-bottom:16px}
+  .marcao .nm{font:800 clamp(2rem,4.4vw,2.9rem)/1 Sora,sans-serif;letter-spacing:-.01em;text-transform:uppercase;color:var(--azul)}
+  .marcao .esp{font:800 clamp(.95rem,1.7vw,1.15rem)/1.25 Sora,sans-serif;letter-spacing:.05em;text-transform:uppercase;color:var(--amb-t)}
+  body.light .marcao .esp{background:linear-gradient(transparent 55%,#FACC15 55%);padding:0 .2em}
+  .manchete{display:block;font-size:clamp(1.7rem,3.6vw,2.5rem);font-weight:800;line-height:1.08;letter-spacing:-.03em}
+  .manchete .l{display:block;text-wrap:balance}
+  .manchete em{font-style:normal;color:var(--amb-t)}
+  body.light .manchete em{background:linear-gradient(transparent 62%,#FACC15 62%)}
+  .lead{font-size:clamp(1.05rem,1.45vw,1.18rem);line-height:1.55;margin-top:18px;max-width:34em}
+  .cta{display:flex;flex-wrap:wrap;gap:12px}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:.55em;min-height:50px;padding:.7em 1.3em;border-radius:10px;border:1px solid var(--fill);background:var(--fill);color:var(--tinta);font:800 1rem Sora,sans-serif;text-decoration:none;cursor:pointer}
+  body.light a.btn{text-decoration:none}
+  .btn svg{width:18px;height:18px}
+  .btn.ghost{background:transparent;color:var(--txt);border-color:var(--line);font-weight:600}
+  .btn:hover{filter:brightness(1.07)} .btn.ghost:hover{border-color:var(--mut);filter:none}
+  .fatos{list-style:none;margin:20px 0 0;padding:0;display:grid;gap:8px;font-size:.97rem}
+  .fatos li{display:flex;gap:10px;align-items:flex-start}
+  .fatos svg{width:18px;height:18px;margin-top:.22em}
+  .hero .f1,.hero .f2{margin:0;border-radius:16px;overflow:hidden;border:1px solid var(--line);box-shadow:0 20px 60px rgba(0,0,0,.35);align-self:start}
+  .hero .f2{grid-area:f2}.hero .f1{grid-area:f1}
+  .hero .f1 img,.hero .f2 img{display:block;width:100%;height:auto}
+  .hero .f1 img{aspect-ratio:16/9;object-fit:cover}
+
+  /* seções */
+  section{padding:68px 0;border-top:1px solid var(--line)}
+  h2{font-size:clamp(1.6rem,3.5vw,2.3rem);font-weight:800;text-wrap:balance}
+  .sub{color:var(--mut);margin-top:12px;max-width:40em}
+  .kicker{font:800 clamp(1.35rem,2.6vw,1.75rem)/1.1 Sora,sans-serif;letter-spacing:.04em;text-transform:uppercase;color:var(--amb-t);margin-bottom:14px;padding-bottom:12px;border-bottom:3px solid var(--fill);display:inline-block}
+  .frase{font-size:clamp(1.1rem,1.6vw,1.25rem);line-height:1.6}
+  .tres-j{margin:16px 0;padding-left:1.2em;display:grid;gap:8px;font-size:1.05rem}
+  .tres-j b{color:var(--amb-t)}
+  .mut{color:var(--mut);font-size:.97rem}
+  .analogia{margin-top:22px;background:var(--dica);border:1px solid var(--line);border-left:4px solid var(--dica-b);border-radius:10px;padding:14px 18px;max-width:52em}
+  .analogia b{font-family:Sora,sans-serif;font-weight:600}
+  .largo{margin:28px 0 0;border-radius:16px;overflow:hidden;border:1px solid var(--line)}
+  .largo img{display:block;width:100%;height:auto}
+  .largo.topo-sec{margin:0}
+  .risco{border:0;border-top:1px solid var(--line);margin:44px 0 40px}
+
+  /* o que é: as duas letras */
+  .gemeas{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:22px;max-width:640px}
+  .gemea{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;text-align:center}
+  .gemea.f{border-color:var(--bad);background:var(--badbg)}
+  .gemea .letra{font:700 4.2rem/1.1 "JetBrains Mono",monospace}
+  .gemea .cod{font:700 1rem "JetBrains Mono",monospace;margin-top:6px}
+  .gemea .rot{font:600 .78rem Sora,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);margin-top:6px}
+  .gemea.f .rot{color:var(--bad)}
+  .exemplo{display:inline-block;font:700 .72rem Sora,sans-serif;letter-spacing:.1em;text-transform:uppercase;background:var(--fill);color:var(--tinta);border-radius:999px;padding:.25em .7em;margin-left:.4em;vertical-align:middle}
+
+  /* públicos */
+  .publicos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:28px}
+  .pub{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+  .quem-img{width:100%;height:auto;aspect-ratio:3/2;object-fit:cover;display:block}
+  .pub h3{font-size:1.15rem;font-weight:800;margin:16px 18px 8px}
+  .pub p{margin:0 18px;color:var(--mut);font-size:.97rem}
+  .pub .usa{margin:auto 18px 18px;padding-top:12px;color:var(--txt);font-size:.9rem}
+  .pub .usa b{color:var(--amb-t)}
+
+  /* passos */
+  .passos{margin-top:34px;display:grid;gap:16px;max-width:860px}
+  .passo{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:24px}
+  .passo header{display:flex;align-items:center;gap:14px;margin-bottom:18px}
+  .n{flex:none;width:46px;height:46px;border-radius:12px;background:var(--fill);color:var(--tinta);font:800 1.4rem/46px Sora,sans-serif;text-align:center}
+  .passo h3{font-size:clamp(1.2rem,2.2vw,1.45rem);font-weight:800}
+  .quem{display:grid;grid-template-columns:120px minmax(0,1fr);gap:14px;align-items:start;padding:11px 0;border-top:1px solid var(--line)}
+  .tag{display:inline-block;justify-self:start;margin-top:.15em;font:600 .75rem/1 Sora,sans-serif;letter-spacing:.08em;text-transform:uppercase;padding:.5em .65em;border-radius:6px;border:1px solid var(--dash);color:var(--txt);white-space:nowrap}
+  .tag.prog{background:var(--fill);border-color:var(--fill);color:var(--tinta)}
+  .tag.ia{background:var(--txt);border-color:var(--txt);color:var(--bg)}
+  .porque{border-top:1px solid var(--line);padding-top:12px;color:var(--mut);font-size:.97rem}
+  .porque span{font:600 .75rem Sora,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--txt);margin-right:.6em}
+
+  /* as 3 respostas: faixa com animação à esquerda */
+  .jeitos-l{display:grid;gap:40px;margin-top:32px}
+  .jeito-l{display:grid;grid-template-columns:400px minmax(0,1fr);gap:32px;align-items:start;padding-bottom:40px;border-bottom:1px solid var(--line)}
+  .jl-txt{display:flex;flex-direction:column;gap:12px}
+  .jl-txt .num{font:600 .8rem Sora,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--mut)}
+  .jl-txt h3{font-size:1.5rem;font-weight:800}
+  .jl-txt .bom{font-weight:600}
+  .jl-txt .analogia{margin-top:4px}
+  .chips{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+  .chips li{font:600 .78rem Inter,sans-serif;padding:.35em .6em;border-radius:6px;border:1px solid var(--dash)}
+  .scan{background:var(--bg2);border:1px solid var(--line);border-radius:16px;padding:12px 14px 16px}
+  .scan .ctl{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px;font:600 .78rem Sora,sans-serif;color:var(--mut)}
+  .scan .ctl button{background:transparent;border:1px solid var(--line);color:var(--txt);border-radius:8px;padding:.25em .7em;font:600 .78rem Sora,sans-serif;cursor:pointer}
+  .scan .lbl{font:600 .72rem Sora,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);margin:10px 0 6px}
+  .letras{display:flex;flex-wrap:wrap;gap:3px}
+  .lt{position:relative;display:flex;flex-direction:column;align-items:center;min-width:26px}
+  .lt .c{display:block;width:100%;text-align:center;font:700 1.35rem/1.6 "JetBrains Mono",monospace;border:1px solid var(--line);border-radius:6px;background:var(--card);transition:background .25s,border-color .25s,color .25s}
+  .lt .r{font:600 .62rem/1.2 Sora,sans-serif;color:var(--bad);margin-top:4px;min-height:1.6em;text-align:center;opacity:0;transition:opacity .25s;white-space:nowrap}
+  .lt.cur .c{border-color:var(--amb)}
+  .lt.ok .c{color:var(--txt)}
+  .lt.imp .c{background:var(--badbg);border-color:var(--bad);color:var(--bad)}
+  .lt.imp .r{opacity:1}
+  .lt.esp .c{border-color:var(--amb);border-style:dashed}
+  .lt.esp .r{opacity:1;color:var(--mut)}
+  .verdade{font:700 1.05rem "JetBrains Mono",monospace;min-height:1.6em;overflow-wrap:anywhere;opacity:0;transition:opacity .3s}
+  .veredito{margin-top:12px;border-radius:10px;padding:10px 12px;font:700 .95rem Sora,sans-serif;opacity:0;transition:opacity .3s;border:1px solid var(--line)}
+  .veredito.s{background:var(--badbg);border-color:var(--bad);color:var(--bad)}
+  .veredito.a{border-color:var(--amb);border-style:dashed}
+  .veredito.k{border-color:var(--ok);color:var(--ok)}
+  .scan.fim .verdade,.scan.fim .veredito{opacity:1}
+  .tabela-wrap{overflow-x:auto;margin-top:48px;border:1px solid var(--line);border-radius:14px}
+  .tabela{border-collapse:collapse;width:100%;min-width:620px;font-size:.95rem}
+  .tabela th,.tabela td{padding:12px 14px;border-top:1px solid var(--line);text-align:left;vertical-align:top}
+  .tabela thead th{border-top:none;font:800 .95rem Sora,sans-serif;background:var(--bg2)}
+  .tabela tbody th{font-weight:600;white-space:nowrap}
+
+  /* questões */
+  .questao{margin-top:36px;padding-top:28px;border-top:1px dashed var(--line)}
+  .questao:first-of-type{border-top:none;padding-top:0}
+  .q-tit{display:flex;align-items:center;gap:14px;font-size:clamp(1.3rem,2.6vw,1.7rem);font-weight:800}
+  .q-tit span{flex:none;width:42px;height:42px;border-radius:12px;background:var(--fill);color:var(--tinta);display:grid;place-items:center;font-size:1.2rem}
+  .duas{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:24px}
+  .bloco{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:24px;min-width:0}
+  .bloco h3{font-size:1.15rem;font-weight:800;margin-bottom:8px}
+  .bloco p + p{margin-top:12px}
+  .medido{border-left:3px solid var(--fill);padding-left:12px;font-weight:500}
+  .msgs{display:grid;gap:10px;margin-top:6px}
+  .msg{background:#1f2c33;color:#e9edef;border-radius:14px 14px 14px 4px;padding:12px 14px;font-size:.97rem;max-width:30em}
+  .msg u{color:#53bdeb;text-decoration:underline}
+  .lista{list-style:none;margin:0;padding:0}
+  .lista li{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-top:1px solid var(--line)}
+  .lista li:first-child{border-top:none}
+  .lista svg{width:18px;height:18px;margin-top:.28em;color:var(--mut)}
+  .lista.sim svg{color:var(--txt)}
+  .lista strong{font-weight:600;display:block}
+  .lista span{color:var(--mut);font-size:.97rem}
+
+  /* começar */
+  .tres{list-style:none;counter-reset:c;margin:28px 0 0;padding:0;display:grid;gap:12px}
+  .tres li{counter-increment:c;display:grid;grid-template-columns:34px minmax(0,1fr);gap:14px;align-items:start}
+  .tres li::before{content:counter(c);width:34px;height:34px;border-radius:10px;border:1px solid var(--dash);font:800 1rem/32px Sora,sans-serif;text-align:center}
+  .tres p{padding-top:.2em}
+  .pedido{margin-top:26px;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--card)}
+  .pedido-barra{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px;padding:12px 14px 12px 18px;border-bottom:1px solid var(--line)}
+  .pedido-barra p{font-size:.95rem;color:var(--mut)}
+  .pedido-barra .btn{min-height:44px;padding:.5em 1.05em}
+  .pedido pre{margin:0;padding:18px;font:400 .9rem/1.65 ui-monospace,"SF Mono",Menlo,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--txt)}
+  .cartoes3{display:grid;grid-template-columns:1fr;gap:12px;margin-top:22px}
+  .cartoes3 h3{font-size:1.05rem;margin-bottom:6px}
+
+  /* vídeos */
+  .video16{margin-top:26px;position:relative;aspect-ratio:16/9;border-radius:16px;overflow:hidden;border:1px solid var(--line);background:#000;max-width:860px}
+  .video16 iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+  .videos{display:grid;grid-template-columns:repeat(2,minmax(0,260px));gap:16px;margin-top:26px}
+  .short{margin:0}
+  .short a{position:relative;display:block;aspect-ratio:9/16;border-radius:14px;overflow:hidden;border:1px solid var(--line);background:var(--bg2)}
+  .short img{width:100%;height:100%;object-fit:cover;display:block}
+  .short .play{position:absolute;inset:0;margin:auto;width:64px;height:64px;border-radius:50%;background:var(--fill);color:var(--tinta);display:grid;place-items:center;font-size:1.4rem}
+  .short figcaption{margin-top:10px;font:600 .95rem Sora,sans-serif}
+
+  /* medido */
+  .numeros{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:26px}
+  .numero{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;display:flex;flex-direction:column;gap:8px}
+  .numero b{font:800 2.1rem/1 Sora,sans-serif;color:var(--amb-t)}
+  .numero span{color:var(--mut);font-size:.93rem}
+
+  /* perguntas */
+  .faq{margin-top:26px;border-top:1px solid var(--line)}
+  .faq details{border-bottom:1px solid var(--line)}
+  .faq summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:17px 2px;font:600 1.05rem/1.35 Sora,sans-serif}
+  .faq summary::-webkit-details-marker{display:none}
+  .faq summary::after{content:"+";flex:none;font:400 1.5rem/1 Inter,sans-serif;color:var(--mut)}
+  .faq details[open] summary::after{content:"\2212"}
+  .faq details p{padding:0 2px 18px;color:var(--mut);max-width:42em}
+
+  .fecho{text-align:center}
+  .fecho h2{max-width:20em;margin:0 auto}
+  .fecho p{margin:16px auto 0;max-width:30em;font-size:1.1rem}
+  .fecho .cta{justify-content:center;margin-top:22px}
+  .tresv{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 20px;margin-top:20px;font-size:.95rem}
+
+  footer{border-top:1px solid var(--line);padding:30px 0 44px;color:var(--mut);font-size:.9rem}
+  footer .wrap{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;justify-content:space-between}
+  footer nav{display:flex;flex-wrap:wrap;gap:6px 18px}
+  footer a{color:var(--mut)}
+  footer a.inema{color:var(--sky)}
+  .tema{background:transparent;border:1px solid var(--line);color:var(--mut);border-radius:10px;min-height:40px;padding:.4em .9em;font:600 .875rem Sora,sans-serif;cursor:pointer}
+
+  @media (max-width:900px){
+    .hero .wrap{grid-template-columns:1fr;grid-template-areas:"top" "bot" "f2" "f1";gap:28px;padding-top:34px;padding-bottom:48px}
+    .publicos{grid-template-columns:1fr}
+    .jeito-l{grid-template-columns:1fr}
+    .duas{grid-template-columns:1fr}
+    .numeros{grid-template-columns:1fr 1fr}
+    .menu{display:none}
+    section{padding:52px 0}
+  }
+  @media (max-width:480px){
+    .wrap{padding:0 16px}
+    .manchete{font-size:clamp(1.6rem,6.4vw,2.2rem)}
+    .cta .btn{flex:1 1 auto}
+    .passo,.bloco{padding:18px}
+    .quem{grid-template-columns:1fr;gap:7px}
+    .n{width:40px;height:40px;line-height:40px;font-size:1.2rem}
+    .videos{grid-template-columns:1fr 1fr;gap:12px}
+    .numeros{grid-template-columns:1fr}
+    .pedido-barra .btn{width:100%}
+    .gemea .letra{font-size:3.2rem}
+    .lt{min-width:22px}
+    .lt .c{font-size:1.1rem}
+  }
+  @media (max-width:640px){
+    .tabela-wrap{position:relative;background:linear-gradient(to left,rgba(250,204,21,.18),transparent 28px) right/28px 100% no-repeat}
+    .tabela-wrap::before{content:"\2194";position:sticky;left:0;display:block;text-align:right;padding:6px 10px 0;color:var(--amb-t);font:700 1rem Sora,sans-serif}
+  }
+
+  /* cenas (novo-guia.py): base comum; o desenho de cada cena vem do <style> do corpo */
+  .scan [data-at]{opacity:.16;transition:opacity .3s,transform .3s,background .3s,border-color .3s}
+  .scan [data-at].on{opacity:1}
+  .scan .ctl>span{min-width:0}.scan .ctl button{flex:none;min-height:32px}
+  .q-img{margin:0;border-radius:14px;overflow:hidden;border:1px solid var(--line)}
+  .q-img img{display:block;width:100%;height:100%;object-fit:cover}
+  .cta .btn{text-align:center}.tresv span{color:var(--mut)}.fonte{font-size:.93rem}
+
+/* cena 1: quatro canais */
+.cn-wrap{display:flex;flex-direction:column;gap:10px;padding:14px 6px}
+.cn{display:flex;align-items:center;gap:10px;height:34px;position:relative}
+.cn b{font:600 .8rem/1 'JetBrains Mono',monospace;color:var(--mut);width:22px}
+.cn-q{flex:1;height:2px;background:repeating-linear-gradient(90deg,var(--amb) 0 3px,transparent 3px 7px);opacity:.5}
+.cn-r{position:absolute;left:45%;width:22%;height:30px;border-radius:6px;background:repeating-linear-gradient(90deg,var(--amb) 0 2px,transparent 2px 4px)}
+.cn-r.r2{left:52%;width:26%;background:repeating-linear-gradient(90deg,#38bdf8 0 2px,transparent 2px 4px)}
+.cn-r.r3{left:40%;width:30%;background:repeating-linear-gradient(90deg,#f472b6 0 2px,transparent 2px 4px)}
+.cn-r.r4{left:55%;width:20%;height:20px;background:repeating-linear-gradient(90deg,#4ade80 0 2px,transparent 2px 4px)}
+.cn-leg,.mx-leg{font-size:.85rem;color:var(--mut);margin:6px 0 0}
+/* cena 2: ruído × acerto */
+.rd-wrap{display:flex;flex-direction:column;gap:12px;padding:14px 6px}
+.rd{display:grid;grid-template-columns:80px 1fr 46px;align-items:center;gap:10px;font-size:.85rem}
+.rd span{color:var(--mut)}.rd b{text-align:right}
+.rd i{height:12px;border-radius:6px;background:linear-gradient(90deg,var(--amb) var(--w),rgba(127,127,127,.18) var(--w))}
+/* cena 3: matriz */
+.mx{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;max-width:220px;margin:16px auto 4px}
+.mx i{aspect-ratio:1;border-radius:6px;background:rgba(127,127,127,.15)}
+.mx i.d.on{background:var(--amb)}.mx i.e.on{background:#f87171}
+/* capturas reais */
+.capturas{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:34px 0 10px}
+.capturas figure{margin:0}.capturas img{width:100%;height:auto;border-radius:12px;border:1px solid var(--line);display:block}
+.capturas figcaption{font-size:.88rem;color:var(--mut);margin-top:6px}
+@media(max-width:760px){.capturas{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="topo"><div class="wrap">
+  <span class="marca">
+    <a class="logo" href="#top">🤫 Silent Speech</a>
+    <span class="sep" aria-hidden="true">|</span>
+    <a class="inema" href="https://inema.club" target="_blank" rel="noopener">INEMA.CLUB</a>
+    <span class="sep" aria-hidden="true">-</span>
+    <a class="pro" href="https://inema.pro" target="_blank" rel="noopener">PRO</a>
+  </span>
+  <nav class="menu" aria-label="Sections"><a href="#jeitos">The dashboard</a><a href="#importantes">Questions</a><a href="#comecar">In practice</a><a href="#prova">Measured</a></nav>
+  <span class="lang" aria-label="Language"><a href="../">PT</a><a class="on" aria-current="true" href="./">EN</a><a href="../es/">ES</a></span>
+</div></div>
+
+<header class="hero" id="top"><div class="wrap">
+<div class="h-top">
+<h1>
+<span class="marcao"><span class="nm">Silent Speech</span> <span class="esp">A simulation of silent speech using muscle signals</span></span><span class="vh">: </span>
+<span class="manchete"><span class="l">Your lips move silently.</span> <span class="l">Muscles send a signal.</span> <span class="l">See it turn into speech.</span></span>
+</h1>
+<p class="lead">People who lose their voice can still move their lips, tongue, and jaw. Each movement creates a small electrical signal in the muscles. This kit simulates that signal on your computer and guesses the phrase. Your browser says it out loud. You can see each step and measure how often the kit gets it wrong.</p>
+</div>
+<figure class="f2"><img alt="Silent Speech banner: from muscle signal to speech" height="788" src="../assets/banner-en.jpg" width="1400"/></figure>
+<div class="h-bot">
+<div class="cta">
+<a class="btn" href="#comecar">Copy the prompt and get started</a>
+<a class="btn ghost" href="#jeitos">See the dashboard in action</a>
+</div>
+<ul class="fatos">
+<li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Free to use. Runs offline on your computer without downloading an AI model.</span></li>
+<li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>The kit uses simulated data. It doesn’t read real muscle signals and isn’t a medical device.</span></li>
+<li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>100% accuracy with low noise and 16% with high noise across 240 test examples.</span></li>
+</ul>
+</div>
+<figure class="f1"><img alt="Screenshot of the dashboard showing four signal channels and the phrase it recognized" height="733" src="../assets/hero.jpg" width="1100"/></figure>
+</div></header>
+
+<main>
+
+<section id="resumo"><div class="wrap"><div class="col">
+<p class="kicker">In one sentence</p>
+<p class="frase"><strong>You want to understand how a computer can "hear" a phrase someone mouths without making a sound.</strong> This free kit shows how it all works using simulated signals:</p>
+<ul class="tres-j">
+<li>the signal: four simulated sensors take a thousand readings per second for 12 short phrases like "water" and "help";</li>
+<li>reading the signal: a filter cleans it up, the kit takes measurements, and a small classifier guesses the phrase;</li>
+<li>speech and results: the browser says the phrase out loud, and the dashboard shows how often the kit gets it right, even as noise increases.</li>
+</ul>
+<p class="mut">The idea came from a news story about Silent Voice, a prototype built by students at McGill University (<a href="https://mcgill.ca/x/5vy" target="_blank" rel="noopener">mcgill.ca/x/5vy</a>). The prototype is their work. We built this kit as a learning simulation that runs independently of their system.</p>
+<h2 style="margin-top:44px">What is EMG?</h2>
+<p class="sub">EMG (electromyography) measures the electrical activity of a muscle as it contracts. An electrode attached to your skin picks up that signal. When you mouth a word silently, the muscles in your face and jaw still move. Each word produces a different signal pattern.</p>
+<p class="analogia"><b>Like in everyday life:</b> it's like recognizing someone by the way they knock on your door. Without a word, the rhythm and how hard they knock tell you who it is.</p>
+</div></div></section>
+
+<section id="quem"><div class="wrap">
+<p class="kicker">Who it is for</p>
+<h2>It’s for you if…</h2>
+<div class="publicos">
+<article class="pub"><img alt="Dashboard screenshot showing the four signal channels and the accuracy summary" class="quem-img" height="507" loading="lazy" src="../assets/quem-estudante.jpg" width="760"/>
+<h3>You study technology or health</h3>
+<p>You’ve read about interfaces that pick up muscle signals. You want to see how the program turns a signal into a response without buying a sensor.</p>
+<p class="usa">Use the dashboard and the accuracy report</p></article>
+<article class="pub"><img alt="Dashboard screenshot showing accuracy dropping as noise increases" class="quem-img" height="507" loading="lazy" src="../assets/quem-professor.jpg" width="760"/>
+<h3>You teach and want a live demo</h3>
+<p>Show your class the signal and the phrase the program recognizes. Let them watch accuracy drop as noise increases, all live and offline.</p>
+<p class="usa">Use the noise control and the confusion matrix</p></article>
+<article class="pub"><img alt="Dashboard screenshot showing the program recognizing the wrong phrase when noise is high" class="quem-img" height="507" loading="lazy" src="../assets/quem-curioso.jpg" width="760"/>
+<h3>You saw the news and got curious</h3>
+<p>See why the idea is promising and why it’s still hard to pull off. Try it yourself to see what makes the program recognize the wrong phrase.</p>
+<p class="usa">Use the "Dizer em silêncio" button</p></article>
+</div>
+</div></section>
+
+<section id="passos"><div class="wrap">
+<figure class="largo topo-sec"><img alt="Banner showing the steps: signal, filter, measurements, classifier, speech, and score" height="788" loading="lazy" src="../assets/banner-grade-en.jpg" width="1400"/></figure>
+<hr class="risco"/>
+<p class="kicker">How it works</p>
+<h2>From click to speech in 5 steps</h2>
+<p class="sub">You only do step 1. The rest takes less than two seconds.</p>
+<div class="passos">
+<article class="passo">
+<header><span class="n">1</span><h3>You click "Dizer em silêncio"</h3></header>
+<div class="quem"><span class="tag">You</span><p>The panel picks one of the 12 phrases at random or uses the one you chose from the list.</p></div>
+<p class="porque"><span>Why</span> The kit simulates someone silently mouthing a phrase. The selected phrase stands in for what they meant to say, so you can check whether the kit got it right.</p>
+</article>
+<article class="passo">
+<header><span class="n">2</span><h3>The kit generates a signal from four simulated sensors</h3></header>
+<div class="quem"><span class="tag prog">The program</span><p>Each phrase has its own pattern of 2 to 4 bursts of activity, like syllables. The strength, timing, and length of each burst vary a little each time. The kit also adds the noise you chose.</p></div>
+<p class="porque"><span>Why</span> People move a little differently each time. That variation makes the test harder and more realistic.</p>
+</article>
+<article class="passo">
+<header><span class="n">3</span><h3>A filter cleans up the signal and the kit measures it</h3></header>
+<div class="quem"><span class="tag prog">The program</span><p>The filter keeps only the range where muscles produce signals, from 20 to 450 vibrations per second. The kit then splits the signal into 8 sections. In each one, it measures how strong the signal is, how often the wave crosses zero, and how much energy it has in three frequency ranges.</p></div>
+<p class="porque"><span>Why</span> The classifier makes its guess using numbers that summarize the wave.</p>
+</article>
+<article class="passo">
+<header><span class="n">4</span><h3>The classifier guesses the phrase</h3></header>
+<div class="quem"><span class="tag prog">The program</span><p>A small model trained on examples compares the measurements and estimates how likely each phrase is. The most likely phrase wins, and the panel shows how confident the model is.</p></div>
+<p class="porque"><span>Why</span> Confidence tells you how sure the model is about its guess. With a lot of noise, confidence drops and the model starts to mix up similar phrases.</p>
+</article>
+<article class="passo">
+<header><span class="n">5</span><h3>The browser speaks and the score updates</h3></header>
+<div class="quem"><span class="tag prog">The program</span><p>The browser uses its built-in voice to say the phrase in Portuguese. The session score goes up when the kit gets it right.</p></div>
+<div class="quem"><span class="tag">You</span><p>Turn up the noise and try again. See when the kit starts making mistakes.</p></div>
+<p class="porque"><span>Why</span> Hearing the phrase shows how a signal can become speech. The score shows how much that depends on a clean signal.</p>
+</article>
+</div>
+</div></section>
+
+<section id="jeitos"><div class="wrap">
+<p class="kicker">The 3 dashboard views</p>
+<h2>What you see on the dashboard and what each part teaches you</h2>
+<p class="sub">The animations below show how each part works. The screenshots at the end show the dashboard in action.</p>
+<div class="jeitos-l">
+<article class="jeito-l">
+<div class="scan" data-cena="5" data-ms="650"><div class="ctl"><span>All 4 channels pick up the burst</span><button data-btn="" type="button">Pause</button></div>
+<div class="cn-wrap">
+<div class="cn" data-at="0"><b>c1</b><i class="cn-q"></i><i class="cn-r" data-at="4"></i></div>
+<div class="cn" data-at="1"><b>c2</b><i class="cn-q"></i><i class="cn-r r2" data-at="4"></i></div>
+<div class="cn" data-at="2"><b>c3</b><i class="cn-q"></i><i class="cn-r r3" data-at="4"></i></div>
+<div class="cn" data-at="3"><b>c4</b><i class="cn-q"></i><i class="cn-r r4" data-at="4"></i></div>
+<p class="cn-leg" data-at="5">"water" → 4 sensors × 1000 readings/s</p>
+</div></div>
+<div class="jl-txt">
+<p class="num">Part 1</p>
+<h3>Live signal</h3>
+<p class="bom">Shows what each sensor picked up over 1.2 seconds.</p>
+<p>There are four lines, one for each sensor. The flat part shows the muscle at rest. The jagged part shows the burst of activity from the phrase. Each phrase triggers the channels in its own order and at different strengths.</p>
+<p class="analogia">Like in everyday life: four microphones in different parts of a room pick up the same beat at different volumes.</p>
+<ul class="chips"><li>4 channels</li><li>1000 readings per second</li><li>2 to 4 bursts per phrase</li></ul>
+</div>
+</article>
+<article class="jeito-l">
+<div class="scan" data-cena="5" data-ms="800"><div class="ctl"><span>As noise rises, accuracy drops</span><button data-btn="" type="button">Pause</button></div>
+<div class="rd-wrap">
+<div class="rd" data-at="0"><span>noise 0.25</span><i style="--w:100%"></i><b>100%</b></div>
+<div class="rd" data-at="1"><span>noise 1.5</span><i style="--w:93%"></i><b>93%</b></div>
+<div class="rd" data-at="2"><span>noise 2</span><i style="--w:59%"></i><b>59%</b></div>
+<div class="rd" data-at="3"><span>noise 3</span><i style="--w:26%"></i><b>26%</b></div>
+<div class="rd" data-at="4"><span>noise 4</span><i style="--w:16%"></i><b>16%</b></div>
+</div></div>
+<div class="jl-txt">
+<p class="num">Part 2</p>
+<h3>Noise and accuracy</h3>
+<p class="bom">Shows how often the kit gets it right and when it starts making mistakes.</p>
+<p>The noise control adds hiss, electrical hum, and interference from a moving electrode. The scorecard shows accuracy on a separate test and in your session. The curve shows how accuracy drops at each noise level.</p>
+<p class="analogia">Like in everyday life: it's easy to understand someone at a party when the music is quiet. Turn it up, and words that sound alike start to blur together.</p>
+<ul class="chips"><li>noise from 0 to 4</li><li>test accuracy</li><li>session score</li></ul>
+</div>
+</article>
+<article class="jeito-l">
+<div class="scan" data-cena="5" data-ms="700"><div class="ctl"><span>Which phrases the kit mixes up</span><button data-btn="" type="button">Pause</button></div>
+<div class="mx">
+<i class="d" data-at="0"></i><i></i><i></i><i></i>
+<i></i><i class="d" data-at="1"></i><i></i><i></i>
+<i></i><i class="e" data-at="4"></i><i class="d" data-at="2"></i><i></i>
+<i></i><i></i><i></i><i class="d" data-at="3"></i>
+</div><p class="mx-leg" data-at="4">off the diagonal = a phrase mix-up</p></div>
+<div class="jl-txt">
+<p class="num">Part 3</p>
+<h3>Confusion matrix</h3>
+<p class="bom">Shows which phrases the kit mistakes for each other.</p>
+<p>Each row is the phrase you “said.” Each column is the phrase the kit recognized. The boxes on the diagonal count correct matches. Each box off the diagonal counts how often the kit mistook one phrase for another.</p>
+<p class="analogia">Like in everyday life: a teacher grading a test records each student's score and notes which answers they mixed up.</p>
+<ul class="chips"><li>12 × 12 phrases</li><li>diagonal = correct matches</li><li>240 test examples</li></ul>
+</div>
+</article>
+</div>
+<div class="capturas">
+<figure><img alt="Dashboard screenshot at low noise. The kit recognized the phrase bathroom with 100% confidence." loading="lazy" src="../assets/painel-baixo.jpg" width="1200" height="842"/><figcaption>Low noise (0.25). All six phrases matched correctly.</figcaption></figure>
+<figure><img alt="Dashboard screenshot at high noise. The kit mistook cold for call someone." loading="lazy" src="../assets/painel-alto.jpg" width="1200" height="842"/><figcaption>High noise (3). The signal gets lost in the hiss, and the kit picks the wrong phrase.</figcaption></figure>
+</div>
+<div class="tabela-wrap">
+<table class="tabela">
+<thead><tr><th></th><th>Live signal</th><th>Noise and accuracy</th><th>Confusion matrix</th></tr></thead>
+<tbody>
+<tr><th>What it shows</th><td>what the sensors picked up</td><td>how often the kit gets it right</td><td>which phrases the kit mixes up</td></tr>
+<tr><th>What you control</th><td>the button and which phrase to use</td><td>the noise level</td><td>the test determines the results</td></tr>
+<tr><th>What you learn</th><td>each phrase has its own signal pattern</td><td>noise lowers accuracy</td><td>which phrases are hard for the model to tell apart</td></tr>
+</tbody>
+</table>
+</div>
+</div></section>
+
+<section id="importantes"><div class="wrap">
+<p class="kicker">Important questions</p>
+<h2>Three questions before you start</h2>
+<div class="questao">
+<h3 class="q-tit"><span>1</span>Does this read my muscle signals?</h3>
+<p class="sub">No. The entire kit runs on simulated signals. No sensors are connected, and the dashboard says so at the top of every screen.</p>
+<div class="duas">
+<div class="bloco">
+<h3>What’s simulated</h3>
+<p>A formula creates the signals. Each phrase has its own pattern, with some variation and noise. That’s why accuracy is so high when there’s little noise.</p>
+<p class="medido">100% accuracy in the low-noise test, using simulated signals that are easy to tell apart.</p>
+</div>
+<div class="bloco">
+<h3>What this doesn’t tell you</h3>
+<p>The number doesn’t tell you how well a real sensor would work. When you measure real muscles, sweat, muscle fatigue, and electrodes that shift can all affect the readings. Each person also needs to train the model with their own examples.</p>
+</div>
+</div>
+<p class="analogia"><b>Like in everyday life:</b> think of a flight simulator. It teaches you the controls and how the plane responds. Flying a real plane is a different experience.</p>
+</div>
+<div class="questao">
+<h3 class="q-tit"><span>2</span>What did McGill build, and what’s in this kit?</h3>
+<p class="sub">Silent Voice is a prototype built by four McGill University students in 36 hours at a hackathon. It combines video of the face with muscle sensors to give people who can’t speak a voice. Read the story at <a href="https://mcgill.ca/x/5vy" target="_blank" rel="noopener">mcgill.ca/x/5vy</a>.</p>
+<div class="duas">
+<div class="bloco">
+<h3>Their work</h3>
+<ul class="lista sim">
+<li><div><strong>The Silent Voice prototype</strong><span>Face sensors, video, and a voice modeled on the person’s own voice.</span></div></li>
+<li><div><strong>The results</strong><span>According to the story, it’s still a prototype and needs more testing.</span></div></li>
+</ul>
+</div>
+<div class="bloco">
+<h3>Our work</h3>
+<ul class="lista">
+<li><div><strong>A simulation for learning</strong><span>No video, cloned voice, or sensors. It just shows how a signal becomes a phrase.</span></div></li>
+<li><div><strong>Built from scratch</strong><span>The kit took its inspiration from the idea in the story.</span></div></li>
+</ul>
+</div>
+</div>
+<p class="analogia"><b>Like in everyday life:</b> imagine seeing a famous bridge and building a model at school to learn what holds it up.</p>
+</div>
+<div class="questao">
+<h3 class="q-tit"><span>3</span>Can I connect a real sensor?</h3>
+<p class="sub">Yes, if you’re careful and take responsibility for doing it yourself. The kit includes an optional adapter for an Arduino board with muscle sensor modules, along with a parts list and safety instructions.</p>
+<div class="duas">
+<div class="bloco">
+<h3>The rule that always applies</h3>
+<p>If electrodes touch your skin, use a battery-powered setup with your laptop unplugged, or use a USB isolator. Never connect the electrodes directly to wall power.</p>
+</div>
+<div class="bloco">
+<h3>What to expect</h3>
+<p>Record your own examples one phrase at a time, then train the model again. Start with 2 or 3 phrases that are very different from each other. This isn’t a medical device.</p>
+</div>
+</div>
+<p class="analogia"><b>Like in everyday life:</b> keep kids away from electric fences, and keep electrodes away from wall outlets.</p>
+</div>
+</div></section>
+
+<section id="precisa"><div class="wrap">
+<p class="kicker">Before you install</p>
+<h2>What you need and what the kit can’t promise</h2>
+<p class="sub"><strong>Cost: $0</strong> (verified December 16, 2026). Tested on Linux with Python 3.12.</p>
+<div class="duas">
+<div class="bloco">
+<h3>What you need</h3>
+<ul class="lista sim">
+<li><div><strong>A computer with Python 3.10 or later.</strong><span>Python is the language the kit uses. Your AI asks for permission before installing anything you’re missing.</span></div></li>
+<li><div><strong>A web browser.</strong><span>Chrome, Edge, or Firefox. The kit uses your browser’s voice. If you don’t hear anything, install a Portuguese voice on your computer.</span></div></li>
+<li><div><strong>Claude Code or Codex for the easiest setup.</strong><span>These AI tools ask for permission before running programs on your computer.</span></div></li>
+</ul>
+</div>
+<div class="bloco">
+<h3>What the kit can’t promise</h3>
+<ul class="lista">
+<li><div><strong>Reading real muscle signals.</strong><span>The kit uses simulated data.</span></div></li>
+<li><div><strong>Helping people who have lost the ability to speak.</strong><span>The kit isn’t a medical device or a product. People who have lost their voice need professional care.</span></div></li>
+<li><div><strong>Getting the same accuracy with a sensor.</strong><span>The 100% accuracy applies only to this simulated data.</span></div></li>
+</ul>
+</div>
+</div>
+</div></section>
+
+<section id="comecar"><div class="wrap"><div class="col">
+<p class="kicker">In practice</p>
+<h2>To get started, paste this prompt into your AI</h2>
+<ol class="tres">
+<li><p>Open Claude Code or Codex in a folder of your choice.</p></li>
+<li><p>Paste the prompt. The AI downloads the kit, checks that it works, and shows you the accuracy.</p></li>
+<li><p>Open the dashboard at the address the AI gives you, click "Dizer em silêncio", and turn up the noise.</p></li>
+</ol>
+<div class="pedido">
+<div class="pedido-barra">
+<p>This prompt is for the AI. Just copy it.</p>
+<button class="btn" id="copiar" type="button">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span id="copiarTxt">Copy the prompt</span></button>
+</div>
+<pre id="pedidoTxt">Read the https://github.com/inematds/voz-silenciosa repository (the README and the PLAYBOOK). Explain in plain language what it does and make it clear that the data is simulated. Wait for my approval before installing anything. Once I approve, download the kit to a folder I choose, install anything it needs, run the tests, and show me that they passed. Then train the model and explain the accuracy, the noise curve, and the confusion matrix. Finally, start the dashboard and give me the address so I can open it in my browser.</pre>
+</div>
+<span aria-live="polite" class="vh" id="aviso" role="status"></span>
+<div class="cartoes3">
+<div class="bloco"><h3>Just want to see how it works?</h3><p class="mut">Read this page and see actual dashboard screenshots in the "The 3 dashboard screens" section.</p></div>
+<div class="bloco"><h3>Where can you download it?</h3><p class="mut">The kit is available as a repository with no installer. Find it at <a href="https://github.com/inematds/voz-silenciosa" target="_blank" rel="noopener">github.com/inematds/voz-silenciosa</a>.</p></div>
+<div class="bloco"><h3>Are you technical?</h3><p class="mut">The commands and files are listed in the <a href="https://github.com/inematds/voz-silenciosa/blob/main/README.en.md" target="_blank" rel="noopener">README</a>. To build it from scratch, see the <a href="https://github.com/inematds/voz-silenciosa/blob/main/PLAYBOOK.md" target="_blank" rel="noopener">playbook</a>.</p></div>
+</div>
+</div></div></section>
+
+<!-- VIDEO: explicavideo voz-silenciosa -->
+
+
+
+<section id="prova"><div class="wrap">
+<p class="kicker">Measured</p>
+<h2>Measured with the kit on December 16, 2026</h2>
+<div class="numeros">
+<div class="numero"><b>100%</b><span>accuracy at a low noise level (0.2) on 240 test examples the model had never seen. The data was simulated.</span></div>
+<div class="numero"><b>93%</b><span>accuracy at a noise level of 1.5. Accuracy drops sharply beyond that.</span></div>
+<div class="numero"><b>16%</b><span>accuracy at a noise level of 4. Guessing randomly among 12 phrases gives 8.3% accuracy.</span></div>
+<div class="numero"><b>10 out of 10</b><span>automated tests passed. They covered the signal, filter, measurements, separation of training and test data, accuracy, the drop in accuracy as noise increases, the sensor, and the dashboard.</span></div>
+</div>
+<p class="sub fonte">Source: the kit itself (training and testing), Linux, Python 3.12. Inspired by a news story from McGill University, <a href="https://mcgill.ca/x/5vy" target="_blank" rel="noopener">mcgill.ca/x/5vy</a>.</p>
+</div></section>
+
+<section id="perguntas"><div class="wrap"><div class="col">
+<p class="kicker">Questions</p>
+<h2>Questions before you start</h2>
+<div class="faq">
+<details><summary>Do I need to know how to code?</summary><p>No. Paste the prompt into your AI and it does the rest. If you want to understand the code, the playbook walks you through it step by step.</p></details>
+<details><summary>Does it cost anything?</summary><p>No. The kit is free and open. There’s no paid service. If you use AI to run it, it uses your Claude or Codex subscription.</p></details>
+<details><summary>Do I need internet access or a graphics card?</summary><p>No. Once you download the kit, everything runs on your computer. Training takes about a second.</p></details>
+<details><summary>Why is the accuracy so high?</summary><p>The data is simulated, and each phrase has a distinct pattern. That’s by design. Use the noise control to see what happens when the signal gets harder to read.</p></details>
+<details><summary>Can I change the phrases?</summary><p>Yes. The kit has a list of 8 to 20 short phrases. Change them and run training again. The playbook shows you where to make the changes.</p></details>
+<details><summary>Can it help someone who has lost the ability to speak?</summary><p>No. It’s a simulation for learning. People who have lost the ability to speak need professional care.</p></details>
+</div>
+</div></div></section>
+
+<section class="fecho"><div class="wrap">
+<h2>Could someone understand you if you just mouthed the word "water"?</h2>
+<p>The Silent Speech kit is free to use online at inema.club.</p>
+<div class="cta"><a class="btn" href="#comecar">Copy the prompt and get started</a></div>
+<p class="tresv"><a href="https://github.com/inematds/voz-silenciosa/blob/main/README.en.md" target="_blank" rel="noopener">README</a> <span>·</span> <a href="https://github.com/inematds/voz-silenciosa/blob/main/PLAYBOOK.md" target="_blank" rel="noopener">Build from scratch (playbook)</a> <span>·</span> <a href="https://github.com/inematds/voz-silenciosa" target="_blank" rel="noopener">The kit on GitHub</a></p>
+</div></section>
+
+</main>
+
+<footer><div class="wrap">
+  <nav aria-label="Footer">
+    <span>Silent Speech · an INEMA kit</span>
+    <a class="inema" href="https://inema.club" target="_blank" rel="noopener">INEMA.CLUB</a>
+    <a href="https://github.com/inematds/voz-silenciosa" target="_blank" rel="noopener">GitHub</a>
+  </nav>
+  <button class="tema" id="tema" type="button">Light theme</button>
+</div></footer>
+<script>
+var T={"temaClaro": "Light theme", "temaEscuro": "Dark theme", "copiado": "Copied", "avisoCopiado": "Prompt copied.", "selecione": "Select the text and copy", "pausar": "Pause", "repetir": "Replay"};
+(function(){
+  var K='voz-silenciosa-theme', b=document.body, t=document.getElementById('tema');
+  function rot(){ t.textContent = b.classList.contains('light') ? T.temaEscuro : T.temaClaro; }
+  try{ if(localStorage.getItem(K)==='light') b.classList.add('light'); }catch(e){}
+  rot();
+  t.addEventListener('click',function(){
+    var l=b.classList.toggle('light'); rot();
+    try{ localStorage.setItem(K, l?'light':'dark'); }catch(e){}
+  });
+
+  var bt=document.getElementById('copiar'), lb=document.getElementById('copiarTxt'),
+      tx=document.getElementById('pedidoTxt'), av=document.getElementById('aviso'), orig=lb.textContent, timer;
+  function ok(){ lb.textContent=T.copiado; av.textContent=T.avisoCopiado; clearTimeout(timer);
+    timer=setTimeout(function(){ lb.textContent=orig; av.textContent=''; },2500); }
+  function falhou(){ lb.textContent=T.selecione; var r=document.createRange(); r.selectNodeContents(tx);
+    var s=window.getSelection(); s.removeAllRanges(); s.addRange(r); }
+  function direto(){
+    var a=document.createElement('textarea'); a.value=tx.textContent; a.setAttribute('readonly','');
+    a.style.position='fixed'; a.style.opacity='0'; document.body.appendChild(a); a.select();
+    var feito=false; try{ feito=document.execCommand('copy'); }catch(e){}
+    document.body.removeChild(a); return feito;
+  }
+  bt.addEventListener('click',function(){
+    if(direto()){ ok(); return; }
+    var resolvido=false;
+    function fim(f){ return function(){ if(!resolvido){ resolvido=true; f(); } }; }
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      try{ navigator.clipboard.writeText(tx.textContent).then(fim(ok), fim(falhou)); }catch(e){ fim(falhou)(); }
+      setTimeout(fim(falhou),1500);
+    }else{ falhou(); }
+  });
+})();
+
+/* Um loop rAF só, parado fora da tela; movimento reduzido = estado final parado. */
+(function(){
+  var reduz=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches, FIM=3500;
+  var cenas=[].slice.call(document.querySelectorAll('[data-cena]')).map(function(el){
+    var n=+el.getAttribute('data-cena'),passo=+(el.getAttribute('data-ms')||700),btn=el.querySelector('[data-btn]');
+    var s={el:el,passo:passo,total:n*passo+FIM,t:0,vis:false,play:!reduz,btn:btn,its:[].slice.call(el.querySelectorAll('[data-at]'))};
+    btn.onclick=function(){if(s.t>=s.total-1){s.t=0;s.play=true}else s.play=!s.play;btn.textContent=s.play?T.pausar:T.repetir;kick()};
+    if(reduz){s.t=s.total-1;btn.textContent=T.repetir}
+    desenha(s);return s});
+  function desenha(s){var k=Math.floor(s.t/s.passo);s.its.forEach(function(e){var a=+e.getAttribute('data-at');e.classList.toggle('on',k>=a);e.classList.toggle('cur',k===a)})}
+  var io='IntersectionObserver' in window?new IntersectionObserver(function(es){es.forEach(function(e){cenas.forEach(function(s){if(s.el===e.target)s.vis=e.isIntersecting})});kick()},{threshold:.2}):null;
+  cenas.forEach(function(s){if(io)io.observe(s.el);else s.vis=true});
+  var rodando=false,ult=0;
+  function kick(){if(!rodando&&cenas.some(function(s){return s.vis&&s.play})){rodando=true;ult=performance.now();requestAnimationFrame(loop)}}
+  function loop(now){var dt=Math.min(64,now-ult),algum=false;ult=now;cenas.forEach(function(s){if(!s.vis||!s.play)return;algum=true;s.t+=dt;if(s.t>=s.total){if(reduz){s.t=s.total-1;s.play=false;s.btn.textContent=T.repetir}else s.t=0}desenha(s)});if(algum)requestAnimationFrame(loop);else rodando=false}
+  kick();
+})();
+</script>
+</body>
+</html>
