@@ -30,6 +30,26 @@ ejecuta "python3 -m voz_silenciosa.treinar" y explícame la tasa de aciertos y l
 Después abre el panel con "python3 -m voz_silenciosa.painel" y dime la dirección.
 ```
 
+## Qué incluye el kit
+
+Este kit te ayuda a ver, en tu computadora, cómo una señal muscular simulada se convierte en una frase hablada, y a medir cuándo eso falla. Para eso, recibes lo siguiente:
+
+**Las piezas principales**
+
+- **[Panel en el navegador](voz_silenciosa/static/index.html)**: muestra la señal de 4 canales, la frase reconocida y el nivel de confianza, y dice el resultado con la voz del navegador.
+- **[Control de ruido y tabla de aciertos](voz_silenciosa/painel.py)**: cambia el ruido de las próximas frases y cuenta cuántas acertó el programa en la sesión.
+- **[Generador de señales simuladas](voz_silenciosa/sinais.py)**: crea señales ficticias para 12 frases cortas, con variaciones de intensidad, tiempo y ruido en cada repetición.
+- **[Filtro y medidas de la señal](voz_silenciosa/caracteristicas.py)**: limpia la señal, la divide en 8 partes y toma 7 medidas de cada parte, como intensidad y frecuencia.
+- **[Clasificador de frases](voz_silenciosa/modelo.py)**: calcula la probabilidad de cada frase a partir de las medidas y elige la más probable.
+- **[Entrenamiento con informe](voz_silenciosa/treinar.py)**: entrena con unos ejemplos, prueba con otros y muestra los aciertos, la caída con el ruido y las frases confundidas.
+
+**Qué viene incluido**
+
+- **[Playbook para construir desde cero (en portugués)](PLAYBOOK.md)**: enseña a armar el kit desde la carpeta vacía, con pedidos listos para tu IA y comprobaciones en el camino.
+- **[Pruebas automáticas](tests/test_kit.py)**: comprueba en 10 pruebas la señal, el filtro, los aciertos, la lectura de líneas del sensor y la respuesta del panel.
+- **[Guía del sensor real (opcional) (en portugués)](docs/sensor-real.md)**: explica la seguridad, las piezas y la conexión de un sensor casero. Es solo para estudio y no se probó con personas.
+- **[Programa para sensor real (opcional)](voz_silenciosa/sensor_real.py)**: graba las señales de un sensor que armas por separado, entrena con esas grabaciones y muestra la predicción.
+
 ---
 
 ## El proceso, de principio a fin (6 pasos)

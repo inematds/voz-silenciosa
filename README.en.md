@@ -30,6 +30,26 @@ run "python3 -m voz_silenciosa.treinar", and explain the accuracy and noise curv
 Then open the dashboard with "python3 -m voz_silenciosa.painel" and tell me its address.
 ```
 
+## What’s in the kit
+
+This kit helps you see, on your own computer, how a simulated muscle signal becomes a spoken phrase, and measure when that breaks down. Here’s what you get:
+
+**The main parts**
+
+- **[Browser dashboard](voz_silenciosa/static/index.html)**: shows the 4-channel signal, the recognized phrase, and the confidence, and says the result out loud with the browser's built-in voice.
+- **[Noise control and scorecard](voz_silenciosa/painel.py)**: changes the noise for the next phrases and counts how many the program got right in your session.
+- **[Simulated signal generator](voz_silenciosa/sinais.py)**: creates simulated signals for 12 short phrases, varying the strength, timing, and noise with each repetition.
+- **[Signal filter and measurements](voz_silenciosa/caracteristicas.py)**: cleans up the signal, splits it into 8 sections, and takes 7 measurements from each one, like strength and frequency.
+- **[Phrase classifier](voz_silenciosa/modelo.py)**: estimates how likely each phrase is based on the measurements and picks the most likely one.
+- **[Training with a report](voz_silenciosa/treinar.py)**: trains on some examples, tests on others, and shows the accuracy, how it drops with noise, and which phrases get mixed up.
+
+**What's included**
+
+- **[Playbook for building from scratch (in Portuguese)](PLAYBOOK.md)**: teaches you to build the kit starting from an empty folder, with ready-made prompts for your AI and checks along the way.
+- **[Automated tests](tests/test_kit.py)**: checks the signal, the filter, the accuracy, the reading of sensor lines, and the dashboard's response in 10 tests.
+- **[Real sensor guide (optional) (in Portuguese)](docs/sensor-real.md)**: explains safety, parts, and wiring for a homemade sensor. It's for study only and has not been tested on people.
+- **[Real sensor program (optional)](voz_silenciosa/sensor_real.py)**: records signals from a sensor you build separately, trains on those recordings, and shows the guess.
+
 ---
 
 ## The process, from start to finish (6 steps)

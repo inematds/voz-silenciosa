@@ -28,6 +28,26 @@ rode "python3 -m voz_silenciosa.treinar" e me explique o acerto e a curva de ru�
 Depois abra o painel com "python3 -m voz_silenciosa.painel" e me diga o endereço.
 ```
 
+## O que vem no kit
+
+Este kit serve para você ver, no seu computador, como um sinal de músculo simulado vira uma frase falada, e medir quando isso falha. Para isso, você recebe:
+
+**As peças principais**
+
+- **[Painel no navegador](voz_silenciosa/static/index.html)**: mostra o sinal de 4 canais, a frase reconhecida e a confiança, e fala o resultado com a voz do navegador.
+- **[Controle de ruído e quadro de acerto](voz_silenciosa/painel.py)**: muda o ruído das próximas frases e conta quantas o programa acertou na sessão.
+- **[Gerador de sinais simulados](voz_silenciosa/sinais.py)**: cria sinais de mentira para 12 frases curtas, com variações de força, tempo e ruído a cada repetição.
+- **[Filtro e medidas do sinal](voz_silenciosa/caracteristicas.py)**: limpa o sinal, corta em 8 pedaços e tira 7 medidas de cada pedaço, como força e frequência.
+- **[Classificador de frases](voz_silenciosa/modelo.py)**: calcula a chance de cada frase a partir das medidas e escolhe a mais provável.
+- **[Treino com relatório](voz_silenciosa/treinar.py)**: treina com uns exemplos, testa com outros e mostra o acerto, a queda com o ruído e as frases trocadas.
+
+**O que vem junto**
+
+- **[Playbook para construir do zero](PLAYBOOK.md)**: ensina a montar o kit desde a pasta vazia, com pedidos prontos para a sua IA e conferências pelo caminho.
+- **[Testes automáticos](tests/test_kit.py)**: confere em 10 testes o sinal, o filtro, o acerto, a leitura de linhas do sensor e a resposta do painel.
+- **[Guia do sensor real (opcional)](docs/sensor-real.md)**: explica segurança, peças e ligação de um sensor caseiro. É só para estudo e não foi testado com pessoas.
+- **[Programa para sensor real (opcional)](voz_silenciosa/sensor_real.py)**: grava os sinais de um sensor que você monta à parte, treina com essas gravações e mostra o palpite.
+
 ---
 
 ## O processo, do início ao fim (6 passos)
