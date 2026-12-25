@@ -30,6 +30,13 @@ run "python3 -m voz_silenciosa.treinar", and explain the accuracy and noise curv
 Then open the dashboard with "python3 -m voz_silenciosa.painel" and tell me its address.
 ```
 
+## How much it costs
+
+The guide and the kit are free and run on your computer, with no usage fees. If you ask your AI to install or explain anything, it uses the limit of the subscription you already have. The real sensor is optional and the parts are on you: prices vary by store and date.
+
+- **🧠 AI:** It's optional. Claude Code or Codex installs, runs, and explains the results, or helps you build the kit from scratch. This uses your plan's limit.
+- **⚙️ Software, no AI:** The simulated signals, the filter, the training, the tests, and the dashboard run in Python on your computer. Speech uses your browser's voice. None of this uses AI.
+
 ## What’s in the kit
 
 This kit helps you see, on your own computer, how a simulated muscle signal becomes a spoken phrase, and measure when that breaks down. Here’s what you get:

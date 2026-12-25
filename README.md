@@ -28,6 +28,13 @@ rode "python3 -m voz_silenciosa.treinar" e me explique o acerto e a curva de ru�
 Depois abra o painel com "python3 -m voz_silenciosa.painel" e me diga o endereço.
 ```
 
+## Quanto custa
+
+O guia e o kit são grátis e rodam no seu computador, sem cobrança por uso. Se você pedir para a sua IA instalar ou explicar, ela gasta o limite da assinatura que você já tem. O sensor real é opcional e as peças são por sua conta: o preço varia com a loja e a data.
+
+- **🧠 IA:** É opcional. O Claude Code ou o Codex instala, roda e explica o resultado, ou ajuda a construir o kit do zero. Isso gasta o limite do seu plano.
+- **⚙️ Programa, sem IA:** Os sinais simulados, o filtro, o treino, os testes e o painel rodam em Python no seu computador. A fala usa a voz do navegador. Nada disso gasta IA.
+
 ## O que vem no kit
 
 Este kit serve para você ver, no seu computador, como um sinal de músculo simulado vira uma frase falada, e medir quando isso falha. Para isso, você recebe:
